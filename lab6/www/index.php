@@ -141,7 +141,7 @@ try {
         }
 
         h1 {
-            font-size: clamp(28px, 4vw, 42px);
+            font-size: 38px;
         }
 
         h2 {
@@ -263,6 +263,12 @@ try {
             color: var(--accent);
             font-size: 14px;
             font-weight: 700;
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 30px;
+            }
         }
     </style>
 </head>
