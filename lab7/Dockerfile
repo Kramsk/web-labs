@@ -1,6 +1,7 @@
 FROM php:8.2-fpm
 
 RUN apt-get update && apt-get install -y git unzip curl \
+    && docker-php-ext-install sockets \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /var/www/html
