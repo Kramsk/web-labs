@@ -1,47 +1,103 @@
-# Лабораторная работа №1: Nginx + Docker
+# Лабораторная работа №2: Настройка Nginx + PHP-FPM. Интерактивные формы и JavaScript
 
 ## 👩‍💻 Автор
-ФИО: Cизова Екатерина андреевна  
-Группа: ПМ - 1
+**ФИО:** Сизова Екатерина  
+**Группа:** ПМ-1
+**Вариант:** №10 — Регистрация в спортзале
 
 ---
 
-## 📌 Описание задания
-Создать веб-сервер в Docker с использованием Nginx и подключить HTML-страницу.  
-Результат доступен по адресу [http://localhost:8080](http://localhost:8080).
+## 📌 Цель работы
+1. Настроить связку веб-сервера **Nginx** и процессора **PHP-FPM** в Docker-окружении.
+2. Изучить базовый синтаксис PHP и серверную диагностику через `phpinfo()`.
+3. Создать сложную HTML-форму с использованием различных типов ввода.
+4. Реализовать клиентскую обработку данных на **JavaScript** без перезагрузки страницы.
+5. Применить расширенную стилизацию **CSS** и анимации (штрафное задание).
 
 ---
 
-## ⚙️ Как запустить проект
+## ⚙️ Ход выполнения работы
 
-1. Клонировать репозиторий:
-   ```bash
-   git clone <ссылка на репозиторий>
-   cd nginx-lab
-Запустить контейнеры:
-```bash
-docker-compose up -d --build
+### Шаг 1. Конфигурация Docker-окружения
+В файл `docker-compose.yml` был добавлен сервис PHP и настроена зависимость для Nginx:
+
 ```
-Открыть в браузере:
-```http://localhost:8080```
-📂 Содержимое проекта
+services:
+  php:
+    image: php:8.2-fpm
+    container_name: lab2_php
+    volumes:
+      - ./www:/var/www/html
+    expose:
+      - "9000"
 
-```docker-compose.yml``` — описание сервиса Nginx
+  nginx:
+    # ... предыдущие настройки
+    depends_on:
+      - php
+```
 
-```code/index.html``` — главная HTML-страница
+### Шаг 2. Настройка Nginx для обработки PHP
 
-```screenshots/``` — все скриншоты
+В конфигурационный файл `nginx/default.conf` добавлена поддержка FastCGI:
 
-📸 Скриншоты работы
+```
+location ~ \.php$ {
+    include fastcgi_params;
+    fastcgi_pass php:9000;
+    fastcgi_index index.php;
+    fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+}
+```
 
-<img width="750" height="572" alt="image" src="https://github.com/user-attachments/assets/bd3b731a-6a4e-44ec-9db8-278bf11581f3" />
-<img width="1280" height="255" alt="image" src="https://github.com/user-attachments/assets/c9e117a3-fd54-4ea2-866d-7d0ab83efa20" />
-<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/01826e63-8f81-4c9a-9b04-637948d58e3b" />
-<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/e975fced-d039-4d92-b053-c87d6597af9d" />
-<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/47471844-2af2-4e5c-bc89-096c4442878e" />
-<img width="907" height="906" alt="image" src="https://github.com/user-attachments/assets/0a22a51c-68e8-4414-a043-52334adbab15" />
+### Шаг 3. Проверка работоспособности PHP
 
+Создан файл `www/index.php`. При переходе по адресу `http://localhost:8080` успешно отображается системная информация PHP.
 
+### Реализация формы (Вариант №10)
+#### Функционал формы:
 
-✅ Результат
-Сервер в Docker успешно запущен, Nginx отдаёт мою HTML-страницу.
+Согласно варианту «Регистрация в спортзале», форма включает:
+
+    ФИО (текстовое поле)
+
+    Дата рождения (поле даты)
+
+    Тариф (выпадающий список: Новичок, Любитель, Про)
+
+    Время посещения (радио-кнопки: Утро, День, Вечер)
+
+    Доп. услуги (чекбокс «Нужен тренер»)
+
+#### Обработка на JavaScript:
+
+  Использование addEventListener("submit", ...) для перехвата события отправки.
+
+  Метод e.preventDefault() для предотвращения перезагрузки страницы.
+
+  Динамический вывод данных в блок <div id="result"> с применением стилизованной рамки.
+
+## Штрафное задание (выполнено)
+
+  ### CSS-стилизация:
+
+  Форма выровнена по центру страницы.
+
+  Поля ввода имеют скругления, тени и изменяют цвет границы при фокусе.
+
+  Кнопка имеет уникальный стиль и плавный переход (transition) при наведении.
+
+  ### Анимация:
+
+  Реализован эффект fade-in (плавное появление) всей страницы при загрузке.
+
+  Эффект масштабирования кнопки при наведении (transform: scale).
+
+  ### JS-напоминание:
+
+  Внедрена проверка на активность пользователя. Если в течение 15 секунд данные не вводятся, срабатывает alert("Пожалуйста, заполните форму!").
+
+  📸 Скриншоты работы
+
+  <img width="1280" height="698" alt="image" src="https://github.com/user-attachments/assets/54dc793b-f941-49eb-9433-7d676c8a239a" />
+  <img width="1500" height="818" alt="image" src="https://github.com/user-attachments/assets/657375b7-92d5-41cc-904d-991dbc7fa257" />
