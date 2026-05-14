@@ -3,7 +3,6 @@
 declare(strict_types=1);
 
 use App\QueueManager;
-use DateTimeImmutable;
 use PHPUnit\Framework\TestCase;
 
 class QueueManagerTest extends TestCase

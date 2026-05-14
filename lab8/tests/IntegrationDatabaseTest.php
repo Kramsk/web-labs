@@ -3,9 +3,6 @@
 declare(strict_types=1);
 
 use App\Student;
-use InvalidArgumentException;
-use PDO;
-use PDOException;
 use PHPUnit\Framework\TestCase;
 
 class IntegrationDatabaseTest extends TestCase
