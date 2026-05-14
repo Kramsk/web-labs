@@ -1,0 +1,103 @@
+name: Lab9 CI
+
+on:
+  push:
+    paths:
+      - "lab8/**"
+      - ".github/workflows/ci.yml"
+  pull_request:
+    paths:
+      - "lab8/**"
+      - ".github/workflows/ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  composer-tests:
+    name: Composer validation and fast PHPUnit
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: mbstring, pdo_mysql
+          coverage: none
+          tools: composer:v2
+
+      - name: Prepare test environment
+        working-directory: lab8
+        run: cp .env.test.example .env.test
+
+      - name: Validate Composer config
+        working-directory: lab8
+        run: composer validate
+
+      - name: Install dependencies
+        working-directory: lab8
+        run: composer install --no-interaction --prefer-dist --no-progress
+
+      - name: Run fast PHPUnit tests
+        working-directory: lab8
+        run: vendor/bin/phpunit --exclude-group http,database
+
+  docker-tests:
+    name: Docker Compose PHPUnit
+    runs-on: ubuntu-latest
+    needs: composer-tests
+    env:
+      LAB8_SITE_PORT: 8080
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Prepare test environment
+        working-directory: lab8
+        run: cp .env.test.example .env.test
+
+      - name: Validate Docker Compose config
+        working-directory: lab8
+        run: docker compose config
+
+      - name: Build Docker services
+        working-directory: lab8
+        run: docker compose build
+
+      - name: Start Docker services
+        working-directory: lab8
+        run: docker compose up -d
+
+      - name: Show service status
+        working-directory: lab8
+        run: docker compose ps
+
+      - name: Check HTTP endpoint
+        working-directory: lab8
+        run: curl --fail --retry 10 --retry-delay 2 http://localhost:${LAB8_SITE_PORT}/index.php
+
+      - name: Run full PHPUnit suite in container
+        working-directory: lab8
+        run: docker exec lab8_php vendor/bin/phpunit
+
+      - name: Print Docker logs on failure
+        if: failure()
+        working-directory: lab8
+        run: |
+          docker compose ps
+          docker compose logs --no-color nginx php db
+
+      - name: Stop Docker services
+        if: always()
+        working-directory: lab8
+        run: docker compose down -v --remove-orphans
