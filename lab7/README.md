@@ -20,6 +20,12 @@ docker compose up -d --build
 docker compose ps
 ```
 
+Если порт `8080` уже занят, можно временно выбрать другой порт:
+
+```bash
+LAB7_SITE_PORT=8082 docker compose up -d --build
+```
+
 Сайт:
 
 ```text
