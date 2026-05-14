@@ -1,6 +1,46 @@
 <?php
 
 declare(strict_types=1);
+
+function escape(string $value): string
+{
+    return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+function requireAutoload(): void
+{
+    $paths = [
+        __DIR__ . '/vendor/autoload.php',
+        __DIR__ . '/../vendor/autoload.php',
+        '/opt/vendor/autoload.php',
+    ];
+
+    foreach ($paths as $path) {
+        if (file_exists($path)) {
+            require_once $path;
+            return;
+        }
+    }
+
+    throw new RuntimeException('Не удалось подключить vendor/autoload.php');
+}
+
+$queueStats = null;
+$queueError = null;
+$processedLogPath = __DIR__ . '/processed_rabbit.log';
+$processedLog = file_exists($processedLogPath) ? (string) file_get_contents($processedLogPath) : '';
+
+try {
+    requireAutoload();
+    require_once __DIR__ . '/QueueManager.php';
+
+    $queueManager = new QueueManager();
+    $queueStats = $queueManager->getQueueStats();
+} catch (Throwable $exception) {
+    $queueError = $exception->getMessage() === 'Ошибка подключения к RabbitMQ'
+        ? 'Ошибка подключения к RabbitMQ'
+        : 'Ошибка подключения к RabbitMQ';
+}
 ?>
 <!doctype html>
 <html lang="ru">
@@ -71,6 +111,43 @@ declare(strict_types=1);
         button:hover {
             background: #115484;
         }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+        }
+
+        .stat {
+            padding: 16px;
+            border: 1px solid #d6dde5;
+            border-radius: 8px;
+            background: #f8fafc;
+        }
+
+        .stat strong {
+            display: block;
+            margin-bottom: 8px;
+        }
+
+        .error {
+            padding: 14px 16px;
+            border: 1px solid #f2a7a3;
+            border-radius: 8px;
+            background: #fdecea;
+            color: #8a1c14;
+        }
+
+        pre {
+            overflow: auto;
+            min-height: 96px;
+            padding: 16px;
+            border: 1px solid #d6dde5;
+            border-radius: 8px;
+            background: #101820;
+            color: #f4f6f8;
+            white-space: pre-wrap;
+        }
     </style>
 </head>
 <body>
@@ -99,6 +176,33 @@ declare(strict_types=1);
 
             <button type="submit">Отправить в очередь</button>
         </form>
+    </section>
+
+    <section class="section">
+        <h2>Статистика очередей</h2>
+
+        <?php if ($queueError !== null): ?>
+            <div class="error"><?= escape($queueError) ?></div>
+        <?php elseif (is_array($queueStats)): ?>
+            <div class="stats">
+                <div class="stat">
+                    <strong><?= escape((string) $queueStats['main']['name']) ?></strong>
+                    <div>Сообщений: <?= escape((string) $queueStats['main']['messages']) ?></div>
+                    <div>Consumer'ов: <?= escape((string) $queueStats['main']['consumers']) ?></div>
+                </div>
+
+                <div class="stat">
+                    <strong><?= escape((string) $queueStats['error']['name']) ?></strong>
+                    <div>Сообщений: <?= escape((string) $queueStats['error']['messages']) ?></div>
+                    <div>Consumer'ов: <?= escape((string) $queueStats['error']['consumers']) ?></div>
+                </div>
+            </div>
+        <?php endif; ?>
+    </section>
+
+    <section class="section">
+        <h2>processed_rabbit.log</h2>
+        <pre><?= trim($processedLog) !== '' ? escape($processedLog) : 'Пока нет обработанных сообщений.' ?></pre>
     </section>
 </main>
 </body>
