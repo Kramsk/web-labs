@@ -3,8 +3,10 @@
 declare(strict_types=1);
 
 use App\Student;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
+#[Group('database')]
 class IntegrationDatabaseTest extends TestCase
 {
     private PDO $pdo;

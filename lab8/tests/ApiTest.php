@@ -7,10 +7,12 @@ use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Handler\MockHandler;
 use GuzzleHttp\HandlerStack;
 use GuzzleHttp\Psr7\Response;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 class ApiTest extends TestCase
 {
+    #[Group('http')]
     public function testIndexPageReturnsSuccessStatusCode(): void
     {
         $client = new Client([
