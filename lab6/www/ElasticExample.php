@@ -21,6 +21,9 @@ class ElasticExample
     {
         $response = $this->client->put(sprintf('%s/_doc/%s', $index, $id), [
             'json' => $data,
+            'query' => [
+                'refresh' => 'true',
+            ],
         ]);
 
         return json_decode((string) $response->getBody(), true, 512, JSON_THROW_ON_ERROR);
