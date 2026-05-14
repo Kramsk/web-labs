@@ -5,6 +5,7 @@ require_once __DIR__ . '/GymRegistration.php';
 
 $registrationModel = new GymRegistration($pdo);
 $registrations = $registrationModel->getAll();
+$adultRegistrations = $registrationModel->getAdults();
 $totalRegistrations = $registrationModel->countAll();
 
 function e(mixed $value): string
@@ -116,6 +117,36 @@ function e(mixed $value): string
                     <td><?= e($registration['birth_date']) ?></td>
                     <td><?= e($registration['tariff']) ?></td>
                     <td><?= $registration['personal_trainer'] ? 'Да' : 'Нет' ?></td>
+                    <td><?= e($registration['visit_time']) ?></td>
+                    <td><?= e($registration['created_at']) ?></td>
+                </tr>
+            <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
+
+    <h2>Посетители старше 18 лет</h2>
+    <?php if ($adultRegistrations === []): ?>
+        <p class="empty">Посетителей старше 18 лет пока нет.</p>
+    <?php else: ?>
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Имя</th>
+                <th>Дата рождения</th>
+                <th>Тариф</th>
+                <th>Время посещения</th>
+                <th>Дата создания</th>
+            </tr>
+            </thead>
+            <tbody>
+            <?php foreach ($adultRegistrations as $registration): ?>
+                <tr>
+                    <td><?= e($registration['id']) ?></td>
+                    <td><?= e($registration['name']) ?></td>
+                    <td><?= e($registration['birth_date']) ?></td>
+                    <td><?= e($registration['tariff']) ?></td>
                     <td><?= e($registration['visit_time']) ?></td>
                     <td><?= e($registration['created_at']) ?></td>
                 </tr>
