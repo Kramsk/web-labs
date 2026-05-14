@@ -10,7 +10,7 @@
 
 ## Сервисы
 
-- `nginx` — сайт на `http://localhost:8080`
+- `nginx` — сайт на `http://localhost:8081`
 - `php` — PHP-FPM с Composer-зависимостями
 - `redis` — доступен внутри Docker как `redis:6379`
 - `elasticsearch` — доступен внутри Docker как `http://elasticsearch:9200/`
@@ -32,7 +32,7 @@ docker compose ps
 Открыть сайт:
 
 ```text
-http://localhost:8080
+http://localhost:8081
 ```
 
 ## Проверка ClickHouse
