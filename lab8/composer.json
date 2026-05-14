@@ -1,4 +1,8 @@
 {
+  "name": "student/web-lab8",
+  "description": "PHP lab project with PHPUnit, Guzzle and Docker for CI/CD practice.",
+  "type": "project",
+  "license": "proprietary",
   "require": {
     "guzzlehttp/guzzle": "^7.8",
     "vlucas/phpdotenv": "^5.6"
