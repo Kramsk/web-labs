@@ -9,8 +9,8 @@
 
 <body>
     <h1>Регистрация в спортзале</h1>
-    
-    <form id="gymForm">
+
+    <form id="gymForm" action="process.php" method="POST">
         <div>
             <label>ФИО клиента:</label>
             <input type="text" name="username" placeholder="Введите имя" required>
@@ -20,7 +20,7 @@
             <label>Дата рождения:</label>
             <input type="date" name="birthDate" required>
         </div><br>
-        
+
         <div>
             <label>Выберите абонемент:</label>
             <select name="tariff">
@@ -54,49 +54,24 @@
             clearTimeout(inactivityTimer);
             inactivityTimer = setTimeout(() => {
                 alert("Пожалуйста, заполните форму! Мы ждем ваши данные.");
-            }, 15000); 
+            }, 15000);
         }
 
         document.getElementById("gymForm").addEventListener("keypress", resetTimer);
         document.getElementById("gymForm").addEventListener("mousemove", resetTimer);
-        resetTimer(); 
+        resetTimer();
 
-        document.getElementById("gymForm").addEventListener("submit", function(e) {
-            e.preventDefault();
-            clearTimeout(inactivityTimer); 
-            
-            const formData = new FormData(this);
-            const resultDiv = document.getElementById("result");
-            
-            const labels = {
-                username: "ФИО",
-                birthDate: "Дата рождения",
-                tariff: "Тариф",
-                visitTime: "Время",
-                personalTrainer: "Тренер"
-            };
 
-            let output = "<h3>✅ Регистрация завершена</h3>";
+        document.getElementById("gymForm").addEventListener("submit", function (e) {
 
-            for (const [name, value] of formData.entries()) {
-                let humanName = labels[name] || name;
-                let humanValue = value === 'on' ? 'Да' : value;
-                output += `<p><b>${humanName}:</b> ${humanValue}</p>`;
-            }
 
-            if (!formData.has('personalTrainer')) {
-                output += `<p><b>Тренер:</b> Нет</p>`;
-            }
-            
-            resultDiv.innerHTML = output;
-            resultDiv.style.display = "block";
-            resultDiv.style.marginTop = "20px";
-            resultDiv.style.padding = "15px";
-            resultDiv.style.border = "2px solid #10b981";
-            resultDiv.style.borderRadius = "8px";
-            resultDiv.style.backgroundColor = "#ecfdf5";
+            clearTimeout(inactivityTimer);
 
+            const username = document.querySelector("[name='username']").value;
+
+            alert("Спасибо за регистрацию, " + username + "! Данные отправляются на сервер.");
         });
     </script>
 </body>
+
 </html>
