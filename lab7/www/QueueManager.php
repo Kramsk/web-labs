@@ -61,14 +61,20 @@ class QueueManager
                     $handler($payload, $rawBody);
                     $message->ack();
                 } catch (Throwable $exception) {
-                    $this->publishError([
-                        'failed_at' => date('Y-m-d H:i:s'),
-                        'error' => $exception->getMessage(),
-                        'original_message' => $rawBody,
-                    ]);
+                    $errorQueueException = null;
+
+                    try {
+                        $this->publishError([
+                            'failed_at' => date('Y-m-d H:i:s'),
+                            'error' => $exception->getMessage(),
+                            'original_message' => $rawBody,
+                        ]);
+                    } catch (Throwable $publishException) {
+                        $errorQueueException = $publishException;
+                    }
 
                     if ($onError !== null) {
-                        $onError($exception, $payload, $rawBody);
+                        $onError($exception, $payload, $rawBody, $errorQueueException);
                     }
 
                     $message->ack();

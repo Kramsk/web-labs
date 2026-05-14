@@ -51,6 +51,13 @@ function formatPayload(array $payload): string
     );
 }
 
+function shouldFailProcessing(array $payload): bool
+{
+    $requestType = strtolower(trim((string) ($payload['request_type'] ?? '')));
+
+    return in_array($requestType, ['error', 'fail'], true);
+}
+
 try {
     requireAutoload();
     require_once __DIR__ . '/QueueManager.php';
@@ -65,12 +72,36 @@ try {
             echo 'Получено сообщение: ' . $rawBody . PHP_EOL;
             sleep(2);
 
+            if (shouldFailProcessing($payload)) {
+                throw new RuntimeException('Тестовая ошибка обработки заявки.');
+            }
+
             $logLine = sprintf('[%s] Обработано: %s', date('Y-m-d H:i:s'), formatPayload($payload));
             writeProcessedLog($logLine);
 
             echo 'Сообщение обработано.' . PHP_EOL;
         },
-        null,
+        function (
+            Throwable $exception,
+            ?array $payload,
+            string $rawBody,
+            ?Throwable $errorQueueException = null
+        ): void {
+            $messageInfo = $payload === null ? 'raw=' . $rawBody : formatPayload($payload);
+            $logLine = sprintf(
+                '[%s] Ошибка обработки: %s; %s',
+                date('Y-m-d H:i:s'),
+                $exception->getMessage(),
+                $messageInfo
+            );
+
+            if ($errorQueueException !== null) {
+                $logLine .= '; ошибка отправки в error queue: ' . $errorQueueException->getMessage();
+            }
+
+            writeProcessedLog($logLine);
+            echo 'Ошибка обработки. Сообщение отправлено в lab7_error_queue.' . PHP_EOL;
+        },
         $limit
     );
 } catch (Throwable $exception) {
